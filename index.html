@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRO BOT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8f5e9 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px 20px;
+        }
+
+        .status-bar {
+            background: #f0f0f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 14px;
+            color: #555;
+            border-left: 4px solid #ff9800;
+        }
+
+        .status-bar.connected {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        .sensor-card {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .sensor-card:hover {
+            border-color: #4caf50;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.1);
+        }
+
+        .sensor-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sensor-emoji {
+            font-size: 28px;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .sensor-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .sensor-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2e7d32;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 10px 0;
+        }
+
+        .control-section {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .control-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-connect {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-connect:hover:not(:disabled) {
+            background: #45a049;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-disconnect {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-disconnect:hover:not(:disabled) {
+            background: #da190b;
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+                border-radius: 15px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .sensor-card {
+                padding: 14px;
+            }
+
+            .sensor-emoji {
+                font-size: 24px;
+            }
+
+            .sensor-value {
+                font-size: 20px;
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #4caf50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌿 AGRO BOT</h1>
+            <p>স্মার্ট কৃষি পর্যবেক্ষণ</p>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Status -->
+            <div class="status-bar" id="statusBar">
+                <span class="spinner"></span>সংযোগ করা হচ্ছে...
+            </div>
+
+            <!-- Sensors -->
+            <div class="sensor-card">
+                <div class="sensor-info">
+                    <div class="sensor-emoji">🌡️</div>
+                    <div class="sensor-label">তাপমাত্রা</div>
+                </div>
+                <div class="sensor-value" id="tempValue">--°C</div>
+            </div>
+
+            <div class="sensor-card">
+                <div class="sensor-info">
+                    <div class="sensor-emoji">💧</div>
+                    <div class="sensor-label">আদ্রতা</div>
+                </div>
+                <div class="sensor-value" id="humidValue">--%</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="sensor-card">
+                <div class="sensor-info">
+                    <div class="sensor-emoji">🪣</div>
+                    <div class="sensor-label">পানির পরিমাণ</div>
+                </div>
+                <div class="sensor-value" id="waterValue">--%</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="sensor-card">
+                <div class="sensor-info">
+                    <div class="sensor-emoji">🌱</div>
+                    <div class="sensor-label">মাটির আর্দ্রতা</div>
+                </div>
+                <div class="sensor-value" id="soilValue">--%</div>
+            </div>
+
+            <!-- Controls -->
+            <div class="control-section">
+                <div class="control-title">ব্লুটুথ সংযোগ</div>
+                <div class="button-group">
+                    <button class="btn-connect" id="connectBtn" onclick="connectBluetooth()">সংযোগ করুন</button>
+                    <button class="btn-disconnect" id="disconnectBtn" onclick="disconnectBluetooth()" disabled>বিচ্ছিন্ন করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let bluetoothDevice = null;
+        let bluetoothCharacteristic = null;
+        let updateInterval = null;
+
+        // Web Bluetooth API এ সংযোগ করুন
+        async function connectBluetooth() {
+            try {
+                document.getElementById('statusBar').textContent = '📡 HC-05 খোঁজা হচ্ছে...';
+
+                bluetoothDevice = await navigator.bluetooth.requestDevice({
+                    filters: [
+                        { name: 'HC-05' },
+                        { name: 'HC-06' }
+                    ],
+                    optionalServices: ['0000ffe0-0000-1000-8000-00805f9b34fb']
+                });
+
+                const server = await bluetoothDevice.gatt.connect();
+                const service = await server.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb');
+                bluetoothCharacteristic = await service.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');
+
+                setStatusConnected('✅ সংযুক্ত!');
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('disconnectBtn').disabled = false;
+
+                startDataReading();
+
+                bluetoothDevice.addEventListener('gattserverdisconnected', onDisconnected);
+            } catch (error) {
+                setStatusError('❌ সংযোগ ব্যর্থ: ' + error.message);
+            }
+        }
+
+        // ডেটা পড়া শুরু করুন
+        function startDataReading() {
+            updateInterval = setInterval(async () => {
+                try {
+                    const value = await bluetoothCharacteristic.readValue();
+                    const decoder = new TextDecoder();
+                    const data = decoder.decode(value);
+                    parseData(data);
+                } catch (error) {
+                    console.error('ডেটা পড়া ত্রুটি:', error);
+                }
+            }, 2000);
+        }
+
+        // ডেটা পার্স করুন (T:25.4,H:60,W:80,S:75)
+        function parseData(line) {
+            const parts = line.trim().split(',');
+            for (let part of parts) {
+                if (part.includes(':')) {
+                    const [key, val] = part.split(':');
+                    const k = key.trim().toUpperCase();
+                    const v = val.trim();
+
+                    if (k === 'T') {
+                        document.getElementById('tempValue').textContent = parseFloat(v).toFixed(1) + '°C';
+                    } else if (k === 'H') {
+                        document.getElementById('humidValue').textContent = parseInt(v) + '%';
+                    } else if (k === 'W') {
+                        document.getElementById('waterValue').textContent = parseInt(v) + '%';
+                    } else if (k === 'S') {
+                        document.getElementById('soilValue').textContent = parseInt(v) + '%';
+                    }
+                }
+            }
+        }
+
+        // সংযোগ বিচ্ছিন্ন করুন
+        async function disconnectBluetooth() {
+            if (bluetoothDevice) {
+                bluetoothDevice.gatt.disconnect();
+                onDisconnected();
+            }
+        }
+
+        // সংযোগ বিচ্ছিন্ন হলে
+        function onDisconnected() {
+            setStatusError('❌ সংযোগ বন্ধ!');
+            document.getElementById('connectBtn').disabled = false;
+            document.getElementById('disconnectBtn').disabled = true;
+            clearInterval(updateInterval);
+            resetValues();
+        }
+
+        // মূল্য পুনরায় সেট করুন
+        function resetValues() {
+            document.getElementById('tempValue').textContent = '--°C';
+            document.getElementById('humidValue').textContent = '--%';
+            document.getElementById('waterValue').textContent = '--%';
+            document.getElementById('soilValue').textContent = '--%';
+        }
+
+        // স্ট্যাটাস আপডেট করুন
+        function setStatusConnected(msg) {
+            const bar = document.getElementById('statusBar');
+            bar.textContent = msg;
+            bar.classList.add('connected');
+        }
+
+        function setStatusError(msg) {
+            const bar = document.getElementById('statusBar');
+            bar.textContent = msg;
+            bar.classList.remove('connected');
+        }
+
+        // পেজ লোডে চেক করুন
+        window.addEventListener('load', () => {
+            if (!navigator.bluetooth) {
+                setStatusError('❌ আপনার ব্রাউজার Web Bluetooth সাপোর্ট করে না!');
+                document.getElementById('connectBtn').disabled = true;
+            }
+        });
+    </script>
+</body>
+</html>
